@@ -144,20 +144,26 @@ $ cd D:\workspace\goplay\ezr-wiki\hello_modules\sample
 $ go mod init github.com/qing/sample
 ```
 
-进入到目录, 刷刷刷写代码. 这时, 我发现需要使用`github.com/pkg/errors`这个包.
+进入到目录, 刷刷刷写代码. 这时, 我发现需要使用`github.com/pkg/errors`这个包. 可以输入:
 ```
-# 这里表示获取 github.com/pkg/errors 库中最大的语义版本, 写这段的时候, https://github.com/pkg/errors最大的tag, 是v0.8.0
-# go.mod文件被修改了, 同过`$ cat go.mod`, 可以发现, 多了'require github.com/pkg/errors v0.8.0'一行
-# 多了一个go.sum文件, 这个文件的作用可以暂时不用管
-# 像nuget那样, 每个包的每个版本的代码会被存放在一个目录. 其实被放到了这里:%GOPATH%/pkg/mod. 可以通过`$ tree $env:GOPATH/pkg/mod`# 
-查看
+# # 这里表示获取 github.com/pkg/errors 库中最大的语义版本, 写这段的时候, https://github.com/pkg/errors最大的tag, 是v0.8.0
 $ go get github.com/pkg/errors
 
 go: finding github.com/pkg/errors v0.8.0
 go: downloading github.com/pkg/errors v0.8.0
 ```
+我们可以发现: 
+* go.mod文件被修改了, 多了'require github.com/pkg/errors v0.8.0'一行
+```
+$ cat go.mod
+```
+* 多了一个go.sum文件, 这个文件的作用可以暂时不用管
+* 像nuget那样, 每个包的每个版本的代码会被存放在一个目录. 其实被放到了这里:%GOPATH%/pkg/mod. 可以这样查看
+```
+$ tree $env:GOPATH/pkg/mod
+```
 
-然后可以在代码中引入这个包.
+然后就可以在代码中引入这个包.
 ```
 package sample
 
@@ -169,21 +175,29 @@ import (
 )
 ```
 
-假设我又需要一个包, 但这个包直接获取需要翻墙, 比如`golang.org/x/text/font`. (由于之前运行的程序是我将golang.org/x下子包都拉下来了, 在%GOROOT%)
+假设我又需要一个包, 但这个包直接获取需要翻墙, 比如`golang.org/x/text/font`. (由于之前运行的程序是我将golang.org/x下子包都拉下来了, 在%GOROOT%/src, vscode能直接找到, 但是`go build`是执行不了的)
 ```
 $ go get golang.org/x/image/font
 
 go get golang.org/x/image/font: unrecognized import path "golang.org/x/image/font" (https fetch: Get https://golang.org/x/image/font?go-get=1: dial tcp 216.239.37.1:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+
+$ go build 
+sample.go:9:2: unknown import path "golang.org/x/image/font": cannot find module providing package golang.org/x/image/font
 ```
 直接获取, 会出现类似这样的错误. 基本上原因就是, 需要翻墙... 可以这样解决
 ```
 $ go mod edit "-replace=golang.org/x/image=github.com/golang/image@master"
-$ go get golang.org/x/image/font
+$ go get github.com/golang/image
 
-
-
+go: finding github.com/golang/image latest
+go: downloading github.com/golang/image v0.0.0-20180926015637-991ec62608f3
+``` 
 
 ### 关于降级或者升级依赖的`Module`
+
+
+
+
 ### 发布一个`Module`
 
 
