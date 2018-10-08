@@ -5,14 +5,14 @@
 这里列出一些帅帅的参考文档, 感兴趣的可以去读一读
 
 ## Preface
-Go的包管理方式经历过一些变化, `Modules`也被官方设计成尽量兼容过去. 暂且, 我们先不管它, 只关注如何单纯使用`Modules`.
+Go的包管理方式经历过一些变化, `Modules`也被官方设计成尽量兼容过去. 暂且, 我们先不管它, 只关注如何单纯使用`Modules`. 另外, 一些概念的解释, 为了简单易懂, 将不会用严谨的术语来描述. 有兴趣的同学, 可自行阅读[官方wiki](https://github.com/golang/go/wiki/Modules) 
 
 由于文档面向的是各位.net同学, 所以默认的操作系统是windows10 64位(即`$GOOS=windows $GOARCH=amd64`). 
 
 肯定的, 我们需要安装[go1.11](https://golang.org/doc/install?download=go1.11.1.windows-amd64.msi), 这个需要翻墙, 如果不能请联系我. 这个文件是installer文件, next, next, next就可以了. 安装完成后, 已经设置环境变量`%GOROOT%`, 并将`%GOROOT%\bin`添加到`%PATH%`, 
 我们需要设置`%GOPATH%`, 并将`%GOPATH%\bin`添加到`%PATH%`.(的确可以不用设置, go1.11会默认给一个, 但是`Modules`并没用完全普及, 一些老的工具, 如下文vscode中的一些工具, 依然需要老的包管理机制)
   
-而关于IDE, 写Go使用的IDE并没有什么限制, 只是注意提交代码时, 正确修改.gitignore文件, 忽略到IDE生成的文件. 考虑到大部分.net同学对`Visual Studio Code`呼声很高, 我也在此次项目中尝试使用, 一些Demo代码会被放入到该库下的hello_modules子目录下.  
+而关于IDE, 写Go使用的IDE并没有什么限制, 只是注意提交代码时, 正确修改.gitignore文件, 忽略到IDE生成的文件. 考虑到大部分.net同学对`Visual Studio Code`呼声很高, 我也在此次项目中尝试使用, 下文中提到的Demo代码会被放入到该库下的hello_modules子目录下(比如`$sample`, 就是`../hello_modules/sample`).  
 
 ### 关于使用`vscode` 
 vscode`Terminal`使用的是`powershell`, 所以本文所有的命令行需要在`powershell`下运行
@@ -71,12 +71,120 @@ $ ./go-get.exe
 ```
 如果是别的错误, 请联系我. 当程序正常退出后, 就可以重新编译vscode需要的工具啦.(找不到? 重启vscode, 会有提示)
 ```
+Installing 1 tool at D:\workspace\go\bin
+  gorename
 
+Installing golang.org/x/tools/cmd/gorename SUCCEEDED
+
+All tools successfully installed. You're ready to Go :).
 ```
+看到这样的输出, 应该是全部编译成功了.
 * 请将vscode设置为自动保存, 具体参考[传送门](https://blog.csdn.net/westlonly/article/details/78048049)   
 
-## 
+## Usage
+`Modules`这个工具, 顾名思义, 就是管理`Module`. 何为`Module`, 你可以认为就是一个第三方(如github)上的repo. 这个repo, 可以对应为一个`go package`, 比如像`$sample`. 也可以包含多个`go package`, 比如像`$sample1`.
 
+既然有代码, 那么久会有依赖. `Module`会记录精准的所需依赖的信息, 以此来达到可重现的构建. 一个`Module`会依赖很多其他的`Module`, 那如何做到"精准"? 很简单, `Module`是版本化的. 这里有个[Semantic Versioning](https://semver.org/)的概念, 简单来说, 当我们使用git发布一个版本的时候, 必须要使用`git tag`命令来打标签, 并提交到git远程库上. 而标签的格式, 需要遵循`v(major).(minor).(patch)`, 比如`v0.1.0, v1.2.3, or v3.0.1`.
+* Major: 数字改变, 表示上升一个大版本, 该版本的特性是不兼容老版本的. 比如, 少了几个方法, 修改了一些结构体的定义.  
+* Minor: 数字改变, 表示上升的版本较上一个版本, 多了一些新的特性. 比如, 某一个结构体的多了一些方法.  
+* Patch: 数字改变, 表示上升的版本, 仅仅是修复了上一个版本的一些BUG.  
+
+`Module`记录的信息, 放在何处? 当前项目根目录下的`go.mod`文件. 所以一个`Module`的目录结构看起来应该是这样的.
+```
+project/
+├── go.mod
+├── bar
+│   └── bar.go
+└── foo
+    └── foo.go
+```
+
+`go.mod`文件看起来是这样的
+```
+module example.com/me/hello
+
+require (
+  github.com/some/dependency v1.2.3
+  github.com/another/dependency/v4 v4.0.0
+)
+
+replace example.com/me/goodbye => ../goodbye
+```
+`go.mod`中定义了4个指令: `module`, `require`, `exclude`, `replace`
+* module: 定义了**module path**, 当`Module`是单独的包(如`$sample`)时, **module path**就是包的导入路径. 当`Module`是多个包的集合(如`$sample1`)时, **module path**是包的导入路径的公共前缀.
+* require: 一般指定了一组依赖的其他`module`, 并显式地标明它的语义版本.(?)
+* replace:
+* exclude:
+
+注意, 之前提到过, 由于go之前有别的包管理方式, 所以定义的`module`, 须要在`%GOPATH%\src`目录树外. 比如,
+```
+# 看一下我的GOPATH
+$ go env GOPATH
+
+D:\workspace\go
+
+# 看一下我的`$sample`module的项目路径
+$ pwd
+
+
+Path
+----
+D:\workspace\goplay\ezr-wiki\hello_modules\sample
+```
+  
+### 如何定义一个`Module`, 即如何写一个帅帅的新项目
+代码例子: `$sample`
+
+在非`%GOPATH%\src`目录树下, 创建一个sample目录, 并定义module path
+```
+$ mkdir D:\workspace\goplay\ezr-wiki\hello_modules\sample
+$ cd D:\workspace\goplay\ezr-wiki\hello_modules\sample
+
+# 定义module path, 其实, 就是创建 go.mod文件, 并在文件追加一行: 'module github.com/qing/sample'
+$ go mod init github.com/qing/sample
+```
+
+进入到目录, 刷刷刷写代码. 这时, 我发现需要使用`github.com/pkg/errors`这个包.
+```
+# 这里表示获取 github.com/pkg/errors 库中最大的语义版本, 写这段的时候, https://github.com/pkg/errors最大的tag, 是v0.8.0
+# go.mod文件被修改了, 同过`$ cat go.mod`, 可以发现, 多了'require github.com/pkg/errors v0.8.0'一行
+# 多了一个go.sum文件, 这个文件的作用可以暂时不用管
+# 像nuget那样, 每个包的每个版本的代码会被存放在一个目录. 其实被放到了这里:%GOPATH%/pkg/mod. 可以通过`$ tree $env:GOPATH/pkg/mod`# 
+查看
+$ go get github.com/pkg/errors
+
+go: finding github.com/pkg/errors v0.8.0
+go: downloading github.com/pkg/errors v0.8.0
+```
+
+然后可以在代码中引入这个包.
+```
+package sample
+
+import (
+	"encoding/json"
+	"os"
+
+	"github.com/pkg/errors"
+)
+```
+
+假设我又需要一个包, 但这个包直接获取需要翻墙, 比如`golang.org/x/text/font`. (由于之前运行的程序是我将golang.org/x下子包都拉下来了, 在%GOROOT%)
+```
+$ go get golang.org/x/image/font
+
+go get golang.org/x/image/font: unrecognized import path "golang.org/x/image/font" (https fetch: Get https://golang.org/x/image/font?go-get=1: dial tcp 216.239.37.1:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+```
+直接获取, 会出现类似这样的错误. 基本上原因就是, 需要翻墙... 可以这样解决
+```
+$ go mod edit "-replace=golang.org/x/image=github.com/golang/image@master"
+$ go get golang.org/x/image/font
+
+
+
+
+### 关于降级或者升级依赖的`Module`
+### 发布一个`Module`
 
 
 
