@@ -3,6 +3,11 @@
 
 ## Reference
 这里列出一些帅帅的参考文档, 感兴趣的可以去读一读
+* `go help mod`
+* [Official Wiki](https://github.com/golang/go/wiki/Modules)
+* https://tonybai.com/2018/07/15/hello-go-module/
+* https://groups.google.com/forum/#!msg/golang-dev/a5PqQuBljF4/61QK4JdtBgAJ
+* https://research.swtch.com/vgo
 
 ## Preface
 Go的包管理方式经历过一些变化, `Modules`也被官方设计成尽量兼容过去. 暂且, 我们先不管它, 只关注如何单纯使用`Modules`. 另外, 一些概念的解释, 为了简单易懂, 将不会用严谨的术语来描述. 有兴趣的同学, 可自行阅读[官方wiki](https://github.com/golang/go/wiki/Modules) 
@@ -84,7 +89,7 @@ All tools successfully installed. You're ready to Go :).
 ## Usage
 `Modules`这个工具, 顾名思义, 就是管理`Module`. 何为`Module`, 你可以认为就是一个第三方(如github)上的repo. 这个repo, 可以对应为一个`go package`, 比如像`$sample`. 也可以包含多个`go package`, 比如像`$sample1`.
 
-既然有代码, 那么久会有依赖. `Module`会记录精准的所需依赖的信息, 以此来达到可重现的构建. 一个`Module`会依赖很多其他的`Module`, 那如何做到"精准"? 很简单, `Module`是版本化的. 这里有个[Semantic Versioning](https://semver.org/)的概念, 简单来说, 当我们使用git发布一个版本的时候, 必须要使用`git tag`命令来打标签, 并提交到git远程库上. 而标签的格式, 需要遵循`v(major).(minor).(patch)`, 比如`v0.1.0, v1.2.3, or v3.0.1`.
+既然有代码, 那么就会有依赖. `Module`会记录精准的所需依赖的信息, 以此来达到可重现的构建. 一个`Module`会依赖很多其他的`Module`, 那如何做到"精准"? 很简单, `Module`是版本化的. 这里有个[Semantic Versioning](https://semver.org/)的概念, 简单来说, 当我们使用git发布一个版本的时候, 必须要使用`git tag`命令来打标签, 并提交到git远程库上. 而标签的格式, 需要遵循`v(major).(minor).(patch)`, 比如`v0.1.0, v1.2.3, or v3.0.1`.
 * Major: 数字改变, 表示上升一个大版本, 该版本的特性是不兼容老版本的. 比如, 少了几个方法, 修改了一些结构体的定义.  
 * Minor: 数字改变, 表示上升的版本较上一个版本, 多了一些新的特性. 比如, 某一个结构体的多了一些方法.  
 * Patch: 数字改变, 表示上升的版本, 仅仅是修复了上一个版本的一些BUG.  
@@ -193,12 +198,99 @@ go: finding github.com/golang/image latest
 go: downloading github.com/golang/image v0.0.0-20180926015637-991ec62608f3
 ``` 
 
-### 关于降级或者升级依赖的`Module`
-
-
-
-
 ### 发布一个`Module`
+代码例子: `$sample2`
+
+初始化项目
+```
+$ go mod init github.com/qing/sample2
+```
+写代码, 写一个功能函数
+```
+func Hello(name string) string {
+	return fmt.Sprintf("Hello, %s", name)
+}
+```
+这时, 如果我想要发布, 需要使用go命令的相关操作
+```
+$ go mod tidy
+$ go fmt .
+$ go build .
+# 可以执行 `$ go test all`, 所有依赖的单元测试也会执行
+$ go test .
+```
+进行git操作, 最重要的, 按照语义版本打tag并提交
+```
+$ git init
+$ git add .
+$ git commit "-m 'First commit'"
+$ git tag -a v1.0.0 -m "Version: 1.0"
+```
+
+过了一段时间我增加了一个新的功能
+```
+func Hi(name string) string {
+	return fmt.Sprintf("Hi, %s", name)
+}
+```
+操作与之上类似, 最终要的依然是如何打tag: 这次算增加了一个特性, 所以
+```
+$ git tag -a v1.1.0 -m "Version: 1.1, add Hi"
+```
+
+又过了一段时间我增加了一个新的功能
+```
+func HowAreYou(name string) string {
+       panic("mock something fail: this is BUG")
+}
+```
+操作与之上类似, 这次依然只是增加了一个特性, 所以
+```
+$ git tag -a v1.1.0 -m "Version: 1.2, add HowAreYou"
+```
+
+修复上面模拟的错误
+```
+func HowAreYou(name string) string {
+       if len(name) <= 2 {
+              return Hi(name)
+       }
+       return Hello(name)
+}
+```
+操作与之上类似, 这次是修复了一个BUG, 所以
+```
+$ git tag -a v1.1.0 -m "Version: 1.2.1, Fix Bug of HowAreYou"
+```
+
+当我想要大改项目, 不再提供`func Hello`, `func Hi`, `func HowAreYou`, 转而提供统一的 `func Greeting`, 意味着, 当前`Module`的版本不能向前兼容, 语义版本应该为`v2.0.0`. 具体有2中操作方式:
+* 创建新的分支:
+```
+$ git checkout -b v2
+... # 完成代码
+$ go mod edit --module=github.com/qing/sample2/v2
+... # go命令操作
+... # git 操作
+$ git tag -a v2.0.0 -m "Version: 2.0.0, incorprate functions into one Greeting"
+```
+修改代码
+* 创建子目录
+```
+$ mkdir ./v2
+$ cd v2
+$ git mod init github.com/qing/sample2/v2
+... # 修改代码
+... # go命令操作
+... # git 操作
+$ git tag -a v2.0.0 -m "Version: 2.0.0, incorprate functions into one Greeting"
+```
+
+### 依赖一个`Module`
+
+
+
+
+
 
 
 
