@@ -286,8 +286,14 @@ $ git tag -a v2.0.0 -m "Version: 2.0.0, incorprate functions into one Greeting"
 ```
 
 ### 依赖一个`Module`
-
-
+* 升级小版本
+  * go get -u to use the latest minor or patch releases
+  * go get -u=patch to use the latest patch releases
+  * go get github.com/gorilla/mux@v1.6.2
+  * go get github.com/gorilla/mux@e3702bed2
+  * go get github.com/gorilla/mux@'<v1.6.2'.
+* 升级大版本
+  * go get github.com/gorilla/mux/v2; import github.com/gorilla/mux/v2
 
 
 
