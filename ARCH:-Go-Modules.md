@@ -20,71 +20,9 @@ Go的包管理方式经历过一些变化, `Modules`也被官方设计成尽量�
 而关于IDE, 写Go使用的IDE并没有什么限制, 只是注意提交代码时, 正确修改.gitignore文件, 忽略到IDE生成的文件. 考虑到大部分.net同学对`Visual Studio Code`呼声很高, 我也在此次项目中尝试使用, 下文中提到的Demo代码会被放入到该库下的hello_modules子目录下(比如`$sample`, 就是`../hello_modules/sample`).  
 
 ### 关于使用`vscode` 
-vscode`Terminal`使用的是`powershell`, 所以本文所有的命令行需要在`powershell`下运行
+VsCode <Terminal> 默认使用的是`powershell`, 所以本文所有的命令行也是需要在`powershell`下运行
 
-* 需要安装`extension: Go`, 然后右下角会提示装一些工具, 但可能会出现类似的错误:
-```
-Installing 12 tools at D:\workspace\go\bin
-  gocode
-  gopkgs
-  go-outline
-  go-symbols
-  guru
-  gorename
-  dlv
-  gocode-gomod
-  godef
-  godef-gomod
-  goreturns
-  golint
-
-...
-
-go-outline:
-Error: Command failed: C:\Go\bin\go.exe get -u -v github.com/ramya-rao-a/go-outline
-github.com/ramya-rao-a/go-outline (download)
-Fetching https://golang.org/x/tools/go/buildutil?go-get=1
-https fetch failed: Get https://golang.org/x/tools/go/buildutil?go-get=1: proxyconnect tcp: net/http: TLS handshake timeout
-package golang.org/x/tools/go/buildutil: unrecognized import path "golang.org/x/tools/go/buildutil" (https fetch: Get https://golang.org/x/tools/go/buildutil?go-get=1: proxyconnect tcp: net/http: TLS handshake timeout)
-github.com/ramya-rao-a/go-outline (download)
-Fetching https://golang.org/x/tools/go/buildutil?go-get=1
-https fetch failed: Get https://golang.org/x/tools/go/buildutil?go-get=1: proxyconnect tcp: net/http: TLS handshake timeout
-package golang.org/x/tools/go/buildutil: unrecognized import path "golang.org/x/tools/go/buildutil" (https fetch: Get https://golang.org/x/tools/go/buildutil?go-get=1: proxyconnect tcp: net/http: TLS handshake timeout)
-``` 
-这些错误是由于编译这些工具需要的[Go子包](https://github.com/golang/go/wiki/SubRepositories)需要翻墙才能访问; 这里可以使用一个暂时的方法:
-```
-$ git clone https://github.com/qing6/play-cmds.git $env:GOPATH/src/play-cmds
-$ cd $env:GOPATH/src/play-cmds/go-get
-$ go build .
-$ ./go-get.exe
-```
-该程序其实就是讲github上的mirror库clone到本地, 如果出现这样的错误:
-```
->>> 04:11:08 Merge pkg: golang.org/x/net
-Cloning into 'D:/workspace/go/src/golang.org/x/net'...
-remote: Enumerating objects: 30, done.
-remote: Counting objects: 100% (30/30), done.
-remote: Compressing objects: 100% (22/22), done.
-fatal: early EOFs:  30% (2377/7922), 452.01 KiB | 895.00 KiB/s
-fatal: The remote end hung up unexpectedly
-fatal: index-pack failed
-error: RPC failed; curl 56 SSL read: error:1408F119:SSL routines:SSL3_GET_RECORD:decryption failed or bad record mac, errno 0
-```
-目测可能是github那边踢我了, 重新执行就好
-```
-$ ./go-get.exe
-```
-如果是别的错误, 请联系我. 当程序正常退出后, 就可以重新编译vscode需要的工具啦.(找不到? 重启vscode, 会有提示)
-```
-Installing 1 tool at D:\workspace\go\bin
-  gorename
-
-Installing golang.org/x/tools/cmd/gorename SUCCEEDED
-
-All tools successfully installed. You're ready to Go :).
-```
-看到这样的输出, 应该是全部编译成功了.
-* 请将vscode设置为自动保存, 具体参考[传送门](https://blog.csdn.net/westlonly/article/details/78048049)   
+使用VsCode的一些问题, 已被我转移到[这里](../ARCH:-Some-difficulties-about-trying-Visual-Studio-Code)
 
 ## Usage
 `Modules`这个工具, 顾名思义, 就是管理`Module`. 何为`Module`, 你可以认为就是一个第三方(如github)上的repo. 这个repo, 可以对应为一个`go package`, 比如像`$sample`. 也可以包含多个`go package`, 比如像`$sample1`.
