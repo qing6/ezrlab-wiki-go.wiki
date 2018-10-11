@@ -91,17 +91,29 @@ $ go mod tidy
 * 如何将我需要的一个包升级到master
 ...
 
-#### 解决包获取问题
-* 如何解决需要翻墙包的问题, go mod replace
-* 如何使用goproxy, 它的作用又是什么? 可以贴上我之前写的gitlab上使用go get 的链接
+## 解决包获取问题
+* 如何解决需要翻墙包的问题
+有一些包像`golang.org/x/...`, `cloud.google.com/...`访问需要翻墙, 按理说, `replace`可以解决这个问题,
+
+
+* 如何使用goproxy, 它的作用又是什么? 
 ...
 
-#### vendor机制
-* 如何使用vendor模式(go mod vendor)，vendor又是什么, 有什么作用
-* 如何使用vendor进行编译go build -mod=vendor
-...
+## vendor机制
+* 什么是vendor模式  
+原先go管理依赖包提供的特性, 将所有依赖包源码按照导入路径存放入项目的vendor目录中, 编译时, 优先从vendor中找到依赖包进行编译.
 
-#### 编译
+* 如何使用vendor模式(go mod vendor)
+
+* 如何使用vendor进行编译
+调用时携带`-mod=vendor`构建flag, go命令假定vendor目录下保存的正确的依赖包, 从而忽略go.mod中的依赖包描述. 所以要正确执行, vendor中
+必须要有全部的依赖包
+```
+$ go mod vendor
+$ go build -mod=vendor
+```
+
+## 编译
 * 如何检查依赖变动并编译，任何依赖变动将导致编译失败.
 调用时携带`-mod=readonly`构建flag, 比如:
 ```
@@ -113,10 +125,6 @@ go: updates to go.mod needed, disabled by -mod=readonly
 `-mod`构建flag能够对更新和使用go.mod提供额外的控制, 如果调用时携带`-mod=readonly`, go命令将不允许隐式自动更新go.mod文件. 然而依然会检测, 这样, 任何一个对go.mod至关重要的改变都会导致go命令执行出错. 我们就能确定go.mod是否需要升级.  
 `go get`命令不受此影响, 携带`-mod=readonly`依然保留了更新go.mod文件的权限  
 `go mod`命令没有这个构建flag
-
-
-
-
 
 ## 有哪些坑需要注意
 * 模块名和当前项目路径不一致时，包找不到的问题(永涛之前碰到的问题)
