@@ -29,7 +29,9 @@ $ source $HOME/.profile.
 ```
 
 ## 环境变量GOPATH
-老版本的go都需要手动添加`$GOPATH`(`%GOPATH%`), go1.11.1提供了默认的值, 为`$USERPROFILE/go`(`%USERPROFILE%\go`). 我们也可以手动设置一个, 也可以设置多个. 设置多个的时候, 需要设置`$GOBIN`(`%GOBIN%`), 一般为`$GOPATH`(`%GOPATH%`)第一个目录下的bin目录. 然后再将`$GOBIN`(`%GOBIN%`)添加到`$PATH`(`%PATH%`)中 
+老版本的go都需要手动添加`$GOPATH`(`%GOPATH%`), go1.11.1提供了默认的值, 为`$USERPROFILE/go`(`%USERPROFILE%\go`). 我们也可以手动设置一个, 也可以设置多个.   
+设置一个的时候, 要与`$GOROOT`(`%GORPPT%`)区分开, 不要相同  
+设置多个的时候, 需要设置`$GOBIN`(`%GOBIN%`), 一般为`$GOPATH`(`%GOPATH%`)第一个目录下的bin目录. 然后再将`$GOBIN`(`%GOBIN%`)添加到`$PATH`(`%PATH%`)中 
 
 #### 测试你的安装是否成功
 ```
