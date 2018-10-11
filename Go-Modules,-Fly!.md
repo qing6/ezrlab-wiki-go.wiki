@@ -1,9 +1,75 @@
-## 快速开始
-* 编写一个简单的package，并标记tag v1.0.0
-* 在示例程序中引用
-* go mod初始化
-* 编译
+# 序
+`go version go1.11 windows/amd64`  
+terminal: `powershell`
 
+# 快速开始
+## 构建一个包
+进入一个**非**环境变量GOPATH下的目录. 查看GOPATH:
+```
+$ go env GOPATH 
+```
+创建一个目录a, 在该目录下创建个文件a.go.
+```
+$ mkdir a
+$ new-item a/a.go
+```
+编辑代码
+```go
+package a
+
+import (
+	"fmt"
+
+	"github.com/pkg/errors"
+)
+
+func Feed(args ...string) error {
+	if len(args) == 0 {
+		return errors.New("so hungry~")
+	}
+	for _, food := range args {
+		fmt.Println("eat ", food, " ...")
+	}
+	fmt.Println("Ge~~~")
+	return nil
+}
+```
+假设我们想提供一个包, 包路径`github.com/ezrLab/testmoda`, 进入到a目录下
+```
+$ go mod init github.com/ezrLab/testmoda
+$ go get all
+$ go build .
+$ git init
+$ git add .
+$ git commit -m "First commit"
+$ git tag -a v1.0.0 -m "First version" 
+$ git remote add origin git@github.com:ezrLab/testmoda.git
+$ git push -u origin master --tags
+```
+此时, 我们完成了包`github.com/ezrLab/testmoda`的构建.  
+## 引用一个包
+同样, 找一个非GOPATH下的目录, 
+```
+$ mkdir b
+$ mkdir b/b.go
+```
+编辑代码
+```go
+package main 
+
+import "github.com/ezrLab/testmoda"
+
+func main() {
+	a.Feed("牛肉", "排骨", "橙子")
+}
+```
+我们需要使用我们刚才构建的包
+```
+$ cd b
+$ go get github.com/ezrLab/testmoda
+$ go build .
+$ ./b.exe
+```
 
 ## 各种示例
 #### 使用
