@@ -87,23 +87,53 @@ $ ./b.exe
 ```
 $ go mod tidy
 ```
-* 如何修改依赖版本, v(major).(minor).(patch)这个又是什么，如何判断我的项目更新需要升什么版本, 以及我自己的项目如何标记版本号
+* 如何修改依赖版本
+`go get module@newSmver` 比如: 将github.com/ezrLab/testmodas升级到v1.1.0
+```
+$ go list -m github.com/ezrLab/testmoda
+github.com/ezrLab/testmoda v1.0.0
+$ go get github.com/ezrLab/testmoda@v1.1.0
+$ go list -m github.com/ezrLab/testmoda
+github.com/ezrLab/testmoda v1.1.0
+```
+
+* (major).(minor).(patch)这个是什么, 如何使用
+语义版本  
+major: 当对module的更改出现了无法向前兼容的情况下, 数字发生改变. 比如: 修改`github.com/ezrLab/testmoda`中的Feed函数:
+```go
+func Feed(args ...struct{name string; num int}) error {
+  // do something ...
+}
+```
+这种属于不能向前兼容, 需要升级个大版本.  
+
+minor: 当对module的更改仅仅是增加了一些特性, 数字发生变化. 比如:`github.com/ezrLab/testmoda`中加入`func mockAddFeature2()`
+项目还是能向前兼容的, 升级个小版本
+
+patch: 当对module的更改是修复bug, 数字发生变化.
+
+
+
+ 如何判断我的项目更新需要升什么版本, 以及我自己的项目如何标记版本号
 * 如何将我需要的一个包升级到master
-...
+```
+$ go get github.com/gorilla/mux@master
+```
 
 ## 解决包获取问题
 * 如何解决需要翻墙包的问题
-有一些包像`golang.org/x/...`, `cloud.google.com/...`访问需要翻墙, 按理说, `replace`可以解决这个问题,
-
+有一些包像`golang.org/x/...`, `cloud.google.com/...`访问需要翻墙, 按理说, `replace`可以解决这个问题, 然而多次尝试是, 发现并不能.
+所以只能寄希望于goproxy. goproxy服务器需要翻墙.
 
 * 如何使用goproxy, 它的作用又是什么? 
-...
+环境变量`GOPROXY, 设置
 
 ## vendor机制
 * 什么是vendor模式  
 原先go管理依赖包提供的特性, 将所有依赖包源码按照导入路径存放入项目的vendor目录中, 编译时, 优先从vendor中找到依赖包进行编译.
 
-* 如何使用vendor模式(go mod vendor)
+* 如何使用vendor模式
+使用`go mod vendor`该命令, 会将依赖包都拷入到项目的vendor目录下
 
 * 如何使用vendor进行编译
 调用时携带`-mod=vendor`构建flag, go命令假定vendor目录下保存的正确的依赖包, 从而忽略go.mod中的依赖包描述. 所以要正确执行, vendor中
