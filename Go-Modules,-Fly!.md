@@ -1,11 +1,3 @@
-## 安装
-#### 安装go1.11
-* windows
-* linux/mac
-#### 安装go mod
-* windows
-* linux/mac
-
 ## 快速开始
 * 编写一个简单的package，并标记tag v1.0.0
 * 在示例程序中引用
@@ -44,4 +36,5 @@
 ...
 
 ## 参考资料链接
-...
+* [安装go官方文档](https://https://golang.org/doc/)
+
