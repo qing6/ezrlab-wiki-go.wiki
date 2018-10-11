@@ -4,7 +4,7 @@ terminal: `powershell`
 
 # 快速开始
 ## 构建一个包
-进入一个**非**环境变量GOPATH下的目录. 查看GOPATH:
+进入一个**非**环境变量`GOPATH`下的目录. 查看`GOPATH`:
 ```
 $ go env GOPATH 
 ```
@@ -48,7 +48,7 @@ $ git push -u origin master --tags
 ```
 此时, 我们完成了包`github.com/ezrLab/testmoda`的构建.  
 ## 引用一个包
-同样, 找一个非GOPATH下的目录, 
+同样, 找一个非环境变量`GOPATH`下的目录, 
 ```
 $ mkdir b
 $ mkdir b/b.go
@@ -66,19 +66,27 @@ func main() {
 我们需要使用我们刚才构建的包
 ```
 $ cd b
+$ go mod init github.com/ezrLab/testmodb
 $ go get github.com/ezrLab/testmoda
 $ go build .
 $ ./b.exe
 ```
 
-## 各种示例
-#### 使用
-* 如何在go1.11下启用go module，在GOPATH下和非GOPATH下有什么区别或者问题
-...
+# 各种场景
+## 使用
+* 在go1.11下如何使用Modules?  
+默认情况下, 在一个非环境变量`GOPATH`下创建工程目录初始化一个module. 而默认情况, 指得是环境变量`GO111MODULE`未被设置, 或者显示设置为`auto`.  
+也可以显示设置环境变量`GO111MODULE=on`, 这样可以在任意目录下使用Modules
 
-#### 更新依赖
-* 如何同步当前依赖关系 go build/run/get
-* 如何移除不需要的依赖项 go mod tidy
+## 更新依赖
+* 如何同步当前依赖关系 
+`go build/run/get`
+
+
+* 如何移除不需要的依赖项 
+```
+$ go mod tidy
+```
 * 如何修改依赖版本, v(major).(minor).(patch)这个又是什么，如何判断我的项目更新需要升什么版本, 以及我自己的项目如何标记版本号
 * 如何将我需要的一个包升级到master
 ...
@@ -94,12 +102,25 @@ $ ./b.exe
 ...
 
 #### 编译
-* 如何检查依赖变动并编译，任何依赖变动将导致编译失败 go build -mod=readonly
-...
+* 如何检查依赖变动并编译，任何依赖变动将导致编译失败.
+调用时携带`-mod=readonly`构建flag, 比如:
+```
+$ go build -mod=readonly
+build github.com/ezrLab/testmodb: cannot find module for path github.com/ezrLab/testmoda
+$ go list -mod=readonly
+go: updates to go.mod needed, disabled by -mod=readonly
+```   
+`-mod`构建flag能够对更新和使用go.mod提供额外的控制, 如果调用时携带`-mod=readonly`, go命令将不允许隐式自动更新go.mod文件. 然而依然会检测, 这样, 任何一个对go.mod至关重要的改变都会导致go命令执行出错. 我们就能确定go.mod是否需要升级.  
+`go get`命令不受此影响, 携带`-mod=readonly`依然保留了更新go.mod文件的权限  
+`go mod`命令没有这个构建flag
 
-#### 有哪些坑需要注意
+
+
+
+
+## 有哪些坑需要注意
 * 模块名和当前项目路径不一致时，包找不到的问题(永涛之前碰到的问题)
-...
+//TODO
 
 ## 参考资料链接
 * [安装go官方文档](https://https://golang.org/doc/)
