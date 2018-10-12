@@ -80,7 +80,7 @@ $ ./b.exe
 
 ## 更新依赖
 * 如何同步当前依赖关系 
-`go build/run/get`
+`go build``go run``go get` 等一列go命令在
 
 
 * 如何移除不需要的依赖项 
@@ -112,9 +112,26 @@ minor: 当对module的更改仅仅是增加了一些特性, 数字发生变化. 
 
 patch: 当对module的更改是修复bug, 数字发生变化.
 
+* 如何判断我的项目更新需要升什么版本, 以及我自己的项目如何标记版本号
+了解到[semver]是什么后, 查找依赖, 或者自己发布版本打tag, 都需要遵循这个标准.
 
+在当前module中跟新最新的依赖:  
+`go get -u`使用最新的minor或者patch版本  
+`go get -u=patch`使用最新的patch版本  
 
- 如何判断我的项目更新需要升什么版本, 以及我自己的项目如何标记版本号
+假设一个module a, 它的所有版本如下,
+```
+$ git tag
+v1.2.1
+v1.2.0
+v1.1.3
+v1.1.2
+v1.1.1
+v1.1.0
+v1.0.0
+```
+而引用module a的module b, 目前使用的版本是`v1.1.2`, 那么`go get -u a`将使用`v1.2.1`版本, `go get -u=patch a`将使用`v1.1.3`
+
 * 如何将我需要的一个包升级到master
 ```
 $ go get github.com/gorilla/mux@master
